@@ -865,7 +865,9 @@ class terrariumArea(object):
             if "sensors" != self.mode:
                 # Weather(inverse) and timer mode
                 toggle_relay = self._is_timer_time(period)
-                logger.debug(f"Need to toggle the relays for {self} period {period} based on mode {self.mode} ? {toggle_relay}")
+                logger.debug(
+                    f"Need to toggle the relays for {self} period {period} based on mode {self.mode} ? {toggle_relay}"
+                )
 
                 if toggle_relay is None:
                     logger.info(f"Refreshing timer table for {self} based on mode {self.mode} period: {period}")
@@ -936,7 +938,7 @@ class terrariumArea(object):
 
                 if settle_period > 0.0 and time_elapsed <= settle_period:
                     logger.info(
-                        f'Relays for {self} period {period} are not switched on because we have to wait for {settle_period-time_elapsed} more seconds of the total settle time of {settle_period} seconds.'
+                        f"Relays for {self} period {period} are not switched on because we have to wait for {settle_period-time_elapsed} more seconds of the total settle time of {settle_period} seconds."
                     )
                     continue
 
@@ -950,7 +952,7 @@ class terrariumArea(object):
                     settle_period = self.setup[other_period]["settle_time"]
                     if settle_period > 0.0 and time_elapsed <= settle_period:
                         logger.info(
-                            f'Relays for {self} period {period} are not switched on because of the other period {other_period} settle time. We have to wait for {settle_period-time_elapsed} more seconds of the total settle time of {settle_period} seconds.'
+                            f"Relays for {self} period {period} are not switched on because of the other period {other_period} settle time. We have to wait for {settle_period-time_elapsed} more seconds of the total settle time of {settle_period} seconds."
                         )
                         continue
 
@@ -1084,7 +1086,7 @@ class terrariumArea(object):
                 time_periods = [entry[1] for entry in self.setup[part].get("timetable", []) if entry[1] <= now]
 
             if len(time_periods) == 0:
-                return delay if action  else 0
+                return delay if action else 0
 
             return min(delay, max(0.0, time_periods[-1] + delay - now))
 
@@ -1149,7 +1151,7 @@ class terrariumAreaLights(terrariumArea):
         # When the main lights area is updated, make sure all 'depending' areas will get an update (mode == main_lights)
         if self.enclosure.main_lights is self:
             for area in self.enclosure.areas.values():
-                if area.mode == 'main_lights':
+                if area.mode == "main_lights":
                     # Reset the time table of areas that follow this new main light setup
                     area._time_table()
 
@@ -1396,13 +1398,13 @@ class terrariumAreaHeater(terrariumArea):
             self.enclosure.relays[f"{relay.id}"].on(dimmer_value)
             return
 
-
         # Call when action = false =>  turn off relay
         super().relay_action(part, relay, action)
 
         # Just extra check, for clearing PID dimmers
         if not action and relay.id in self.__dimmers:
-           del self.__dimmers[f"{relay.id}"]
+            del self.__dimmers[f"{relay.id}"]
+
 
 class terrariumAreaCooler(terrariumAreaHeater):
     pass
