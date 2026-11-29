@@ -797,9 +797,11 @@
       "mode": {
         "disabled": "Disabled",
         "sensors": "Sensors",
+        "main_lights": "Main lights",
         "timer": "Timer",
         "title": "Mode",
-        "weather": "Weather"
+        "weather": "Weather",
+        "weather_inverse": "Weather night/day"
       },
       "now": "now",
       "period": {
