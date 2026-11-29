@@ -244,8 +244,9 @@ class terrariumArea(object):
             timetable["day"] = make_time_table(sunrise, sunset)
             timetable["night"] = make_time_table(sunset, next_sunrise)
 
-            # Pick the next day
-            if datetime.datetime.now() > sunset:
+            # Pick the next day (but wait for 4 minutes extra, else the 'next' day end time, is later in time than now.)
+            # This happens when the days become longer.
+            if datetime.datetime.now() + datetime.timedelta(minutes=4) > sunset:
                 timetable["day"] = make_time_table(next_sunrise, next_sunset)
 
             # Night is still active till sunrise
@@ -346,7 +347,72 @@ class terrariumArea(object):
                     else float(self.setup[period][float_value])
                 )
 
+            # Load extra tweaks
             self.setup[period]["tweaks"] = {}
+            if data[period].get("tweaks", None) in [None, {}]:
+                # Legacy tweaks loading
+                for relay_id in self.setup[period]["relays"]:
+                    relay = self.enclosure.relays[relay_id]
+
+                    extra_tweaks = self.setup[period].get(
+                        ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "on_" + relay.id, None
+                    )
+                    if extra_tweaks is None:
+                        continue
+
+                    self.setup[period]["tweaks"][f"{relay.id}"] = {
+                        "on": {"delay": 0, "duration": 0},
+                        "off": {"delay": 0, "duration": 0},
+                    }
+
+                    if relay.is_dimmer:
+                        values = self.setup[period][
+                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "on_" + relay.id
+                        ].split(",")
+                        if len(values) == 1:
+                            values = [0, values[0]]
+
+                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = float(values[0]) * 60.0
+                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["duration"] = float(values[1]) * 60.0
+
+                        values = self.setup[period][
+                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "off_" + relay.id
+                        ].split(",")
+                        if len(values) == 1:
+                            values = [0, values[0]]
+
+                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = float(values[0]) * 60.0
+                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["duration"] = float(values[1]) * 60.0
+                    else:
+                        value = self.setup[period][
+                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "on_" + relay.id
+                        ]
+                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = float(value) * 60.0
+                        value = self.setup[period][
+                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "off_" + relay.id
+                        ]
+                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = float(value) * 60.0
+            else:
+                # New tweaks loading
+                tweaks = {}
+                for relay in data[period]["tweaks"]:
+                    # Input is either a number, or a string with two numbers and a comma separator
+                    # We cast value to a string, split it on ',' and convert the values back to integers
+                    # We have now an array with 1 or 2 integers
+                    value_on = [int(value) for value in str(relay["on"]).split(",")]
+                    value_off = [int(value) for value in str(relay["off"]).split(",")]
+                    tweaks[f'{relay["id"]}'] = {
+                        "on": {
+                            "delay": 0 if len(value_on) == 0 else float(value_on[0]) * 60.0,
+                            "duration": 0 if len(value_on) == 1 else float(value_on[1]) * 60.0,
+                        },
+                        "off": {
+                            "delay": 0 if len(value_off) == 0 else float(value_off[0]) * 60.0,
+                            "duration": 0 if len(value_off) == 1 else float(value_off[1]) * 60.0,
+                        },
+                    }
+
+                self.setup[period]["tweaks"] = tweaks
 
             if period not in self.state:
                 self.state[period] = {}
@@ -799,10 +865,10 @@ class terrariumArea(object):
             if "sensors" != self.mode:
                 # Weather(inverse) and timer mode
                 toggle_relay = self._is_timer_time(period)
-                logger.debug(f"Need to toggle the relays for {self} period {period}? {toggle_relay}")
+                logger.debug(f"Need to toggle the relays for {self} period {period} based on mode {self.mode} ? {toggle_relay}")
 
                 if toggle_relay is None:
-                    logger.info(f"Refreshing timer table for {self} period: {period}")
+                    logger.info(f"Refreshing timer table for {self} based on mode {self.mode} period: {period}")
                     self._time_table()
                     toggle_relay = False
 
@@ -840,6 +906,7 @@ class terrariumArea(object):
                     toggle_relay = False if other_alarm else None
 
             if toggle_relay is True and not self.relays_state(period):
+
                 if not light_state_ok:
                     logger.info(
                         f'Relays for {self} period {period} are not switched on because the lights are {light_state} while {self.setup[period]["light_status"]} is requested.'
@@ -865,15 +932,11 @@ class terrariumArea(object):
                     continue
 
                 time_elapsed = abs(int(datetime.datetime.now().timestamp()) - self.state[period]["last_powered_on"])
-                # Extra weather check / backup
-                if self.mode in ["weather", "weather_inverse"] and time_elapsed < (15 * 60):
-                    # Not allowed to toggle for 15 minutes after shutting down based on weather(inverse) mode
-                    # This is a poor fix for wrongly recalculating time tables based on weather data
-                    continue
+                settle_period = self.setup[period]["settle_time"]
 
-                if self.setup[period]["settle_time"] > 0.0 and time_elapsed <= self.setup[period]["settle_time"]:
+                if settle_period > 0.0 and time_elapsed <= settle_period:
                     logger.info(
-                        f'Relays for {self} period {period} are not switched on because we have to wait for {self.setup[period]["settle_time"]-time_elapsed} more seconds of the total settle time of {self.setup[period]["settle_time"]} seconds.'
+                        f'Relays for {self} period {period} are not switched on because we have to wait for {settle_period-time_elapsed} more seconds of the total settle time of {settle_period} seconds.'
                     )
                     continue
 
@@ -884,12 +947,10 @@ class terrariumArea(object):
                     time_elapsed = abs(
                         int(datetime.datetime.now().timestamp()) - self.state[other_period]["last_powered_on"]
                     )
-                    if (
-                        self.setup[period]["settle_time"] > 0.0
-                        and time_elapsed <= self.setup[other_period]["settle_time"]
-                    ):
+                    settle_period = self.setup[other_period]["settle_time"]
+                    if settle_period > 0.0 and time_elapsed <= settle_period:
                         logger.info(
-                            f'Relays for {self} period {period} are not switched on because of the other period {other_period} settle time. We have to wait for {self.setup[other_period]["settle_time"]-time_elapsed} more seconds of the total settle time of {self.setup[other_period]["settle_time"]} seconds.'
+                            f'Relays for {self} period {period} are not switched on because of the other period {other_period} settle time. We have to wait for {settle_period-time_elapsed} more seconds of the total settle time of {settle_period} seconds.'
                         )
                         continue
 
@@ -1000,7 +1061,7 @@ class terrariumArea(object):
                 continue
 
             relay = self.enclosure.relays[relay]
-            self._relay_action(part, relay, on)
+            self.relay_action(part, relay, on)
 
         if not on:
             self.state[part]["last_powered_on"] = int(datetime.datetime.now().timestamp())
@@ -1009,19 +1070,24 @@ class terrariumArea(object):
         self.state[part]["powered"] = on
         self.state["powered"] = self._powered
 
-    def _relay_action(self, part, relay, action) -> None:
-        if relay.id in self.enclosure.relays:
-            logger.info(f"Set the relay {relay.name} to {relay.ON if action else relay.OFF}")
-            self.enclosure.relays[f"{relay.id}"].on(relay.ON if action else relay.OFF)
+    def relay_action(self, part, relay, action: bool) -> None:
 
-    def stop(self) -> None:
-        logger.info(f"Stopped Area {self}")
+        def _time_left(part: str, delay: float, action: bool) -> float:
+            if delay == 0:
+                return delay
 
+            now = int(datetime.datetime.now().timestamp())
 
-class terrariumAreaLights(terrariumArea):
-    PERIODS = ["day", "night"]
+            if action:
+                time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now]
+            else:
+                time_periods = [entry[1] for entry in self.setup[part].get("timetable", []) if entry[1] <= now]
 
-    def _relay_action(self, part, relay, action) -> None:
+            if len(time_periods) == 0:
+                return delay if action  else 0
+
+            return min(delay, max(0.0, time_periods[-1] + delay - now))
+
         if relay.id not in self.enclosure.relays:
             return
 
@@ -1034,6 +1100,10 @@ class terrariumAreaLights(terrariumArea):
             delay = tweaks["delay"]
         except Exception as ex:
             logger.debug(f'Could not find the tweaks: {relay.id}, state {"on" if action else "off"}, error: {ex}')
+
+        # Adjust for duration and delay based on current time and timetable
+        duration = _time_left(part, duration, action)
+        delay = _time_left(part, delay, action)
 
         if relay.is_dimmer:
             step_size = duration / (relay.ON - relay.OFF)
@@ -1061,6 +1131,13 @@ class terrariumAreaLights(terrariumArea):
                     f"Set the relay {relay.name} to {relay.ON if action else relay.OFF} with a delay of {delay/60:.2f} minutes"
                 )
 
+    def stop(self) -> None:
+        logger.info(f"Stopped Area {self}")
+
+
+class terrariumAreaLights(terrariumArea):
+    PERIODS = ["day", "night"]
+
     def load_setup(self, data) -> None:
         super().load_setup(data)
 
@@ -1069,75 +1146,12 @@ class terrariumAreaLights(terrariumArea):
         if "light_sensors" in data:
             self.setup["light_sensors"] = data["light_sensors"]
 
-        # Load extra tweaks
-        for period in self.PERIODS:
-            if period not in self.setup:
-                continue
-
-            if data[period].get("tweaks", None) in [None, {}]:
-                # Legacy tweaks loading
-                for relay_id in self.setup[period]["relays"]:
-                    relay = self.enclosure.relays[relay_id]
-
-                    extra_tweaks = self.setup[period].get(
-                        ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "on_" + relay.id, None
-                    )
-                    if extra_tweaks is None:
-                        continue
-
-                    self.setup[period]["tweaks"][f"{relay.id}"] = {
-                        "on": {"delay": 0, "duration": 0},
-                        "off": {"delay": 0, "duration": 0},
-                    }
-
-                    if relay.is_dimmer:
-                        values = self.setup[period][
-                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "on_" + relay.id
-                        ].split(",")
-                        if len(values) == 1:
-                            values = [0, values[0]]
-
-                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = float(values[0]) * 60.0
-                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["duration"] = float(values[1]) * 60.0
-
-                        values = self.setup[period][
-                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "off_" + relay.id
-                        ].split(",")
-                        if len(values) == 1:
-                            values = [0, values[0]]
-
-                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = float(values[0]) * 60.0
-                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["duration"] = float(values[1]) * 60.0
-                    else:
-                        value = self.setup[period][
-                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "on_" + relay.id
-                        ]
-                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = float(value) * 60.0
-                        value = self.setup[period][
-                            ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "off_" + relay.id
-                        ]
-                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = float(value) * 60.0
-            else:
-                # New tweaks loading
-                tweaks = {}
-                for relay in data[period]["tweaks"]:
-                    # Input is either a number, or a string with two numbers and a comma separator
-                    # We cast value to a string, split it on ',' and convert the values back to integers
-                    # We have now an array with 1 or 2 integers
-                    value_on = [int(value) for value in str(relay["on"]).split(",")]
-                    value_off = [int(value) for value in str(relay["off"]).split(",")]
-                    tweaks[f'{relay["id"]}'] = {
-                        "on": {
-                            "delay": 0 if len(value_on) == 0 else float(value_on[0]) * 60.0,
-                            "duration": 0 if len(value_on) == 1 else float(value_on[1]) * 60.0,
-                        },
-                        "off": {
-                            "delay": 0 if len(value_off) == 0 else float(value_off[0]) * 60.0,
-                            "duration": 0 if len(value_off) == 1 else float(value_off[1]) * 60.0,
-                        },
-                    }
-
-                self.setup[period]["tweaks"] = tweaks
+        # When the main lights area is updated, make sure all 'depending' areas will get an update (mode == main_lights)
+        if self.enclosure.main_lights is self:
+            for area in self.enclosure.areas.values():
+                if area.mode == 'main_lights':
+                    # Reset the time table of areas that follow this new main light setup
+                    area._time_table()
 
         # Reset the powered on state if the dimmers are not at max value. So the dimmer will continue where it left off
         for period in self.PERIODS:
@@ -1314,7 +1328,7 @@ class terrariumAreaHeater(terrariumArea):
 
                     relay = self.enclosure.relays[relay]
                     if relay.is_dimmer:
-                        self._relay_action(period, relay, True)
+                        self.relay_action(period, relay, True)
 
         self.state["powered"] = self._powered
 
@@ -1344,53 +1358,51 @@ class terrariumAreaHeater(terrariumArea):
         self.state["powered"] = self._powered
         return self.state
 
-    def _relay_action(self, part, relay, action) -> None:
-        if relay.id in self.enclosure.relays:
-            if action:
-                if relay.id in self.__dimmers:
-                    return
+    def relay_action(self, part, relay, action) -> None:
 
-                if relay.is_dimmer and "sensors" == self.mode:
-                    sensor_values = self.current_value(self.setup["sensors"])
-                    sensor_average = float(sensor_values["alarm_min"] + sensor_values["alarm_max"]) / 2.0
-                    settle_time = max(1, self.setup[part]["settle_time"])
-                    heating_or_cooling = 1.0 if "low" == part else -1.0
-                    unit = self.enclosure.engine.units[sensor_values["unit"]]
+        if action and relay.is_dimmer and "sensors" == self.mode:
 
-                    logger.info(
-                        f"Start the dimmer {relay} in PID modus to go to average value {sensor_average}{unit} with a settle timeout of {settle_time} seconds."
-                    )
-                    self.__dimmers[f"{relay.id}"] = PID(
-                        heating_or_cooling * 1,
-                        heating_or_cooling * 0.1,
-                        heating_or_cooling * 0.05,
-                        setpoint=sensor_average,
-                        sample_time=settle_time,
-                        output_limits=(relay.OFF, relay.ON),
-                    )
+            if relay.id in self.__dimmers:
+                return
 
-                    if relay.state > 0:
-                        dimmer_value = relay.state
-                        logger.info(f"Restoring old dimmer value {dimmer_value}% for relay {relay}")
-                        self.__dimmers[f"{relay.id}"].set_auto_mode(True, last_output=dimmer_value)
-                    else:
-                        dimmer_value = round(self.__dimmers[f"{relay.id}"](sensor_values["current"]))
-                        logger.info(
-                            f'Setting the dimmer {relay} to value {dimmer_value}%. Current value {sensor_values["current"]}{self.enclosure.engine.units[sensor_values["unit"]]}, target of {sensor_average}{self.enclosure.engine.units[sensor_values["unit"]]}'
-                        )
+            sensor_values = self.current_value(self.setup["sensors"])
+            sensor_average = float(sensor_values["alarm_min"] + sensor_values["alarm_max"]) / 2.0
+            settle_time = max(1, self.setup[part]["settle_time"])
+            heating_or_cooling = 1.0 if "low" == part else -1.0
+            unit = self.enclosure.engine.units[sensor_values["unit"]]
 
-                    self.enclosure.relays[f"{relay.id}"].on(dimmer_value)
-                else:
-                    logger.info(f"Set the relay {relay} to {relay.ON} with 0 seconds delay")
-                    self.enclosure.relays[f"{relay.id}"].on(relay.ON)
+            logger.info(
+                f"Start the dimmer {relay} in PID modus to go to average value {sensor_average}{unit} with a settle timeout of {settle_time} seconds."
+            )
+            self.__dimmers[f"{relay.id}"] = PID(
+                heating_or_cooling * 1,
+                heating_or_cooling * 0.1,
+                heating_or_cooling * 0.05,
+                setpoint=sensor_average,
+                sample_time=settle_time,
+                output_limits=(relay.OFF, relay.ON),
+            )
 
+            if relay.state > 0:
+                dimmer_value = relay.state
+                logger.info(f"Restoring old dimmer value {dimmer_value}% for relay {relay}")
+                self.__dimmers[f"{relay.id}"].set_auto_mode(True, last_output=dimmer_value)
             else:
-                logger.info(f"Set the relay {relay} to {relay.OFF} with 0 seconds delay")
-                self.enclosure.relays[f"{relay.id}"].on(relay.OFF)
-                self.state[part]["timer_on"] = False
-                if relay.id in self.__dimmers:
-                    del self.__dimmers[f"{relay.id}"]
+                dimmer_value = round(self.__dimmers[f"{relay.id}"](sensor_values["current"]))
+                logger.info(
+                    f'Setting the dimmer {relay} to value {dimmer_value}%. Current value {sensor_values["current"]}{self.enclosure.engine.units[sensor_values["unit"]]}, target of {sensor_average}{self.enclosure.engine.units[sensor_values["unit"]]}'
+                )
 
+            self.enclosure.relays[f"{relay.id}"].on(dimmer_value)
+            return
+
+
+        # Call when action = false =>  turn off relay
+        super().relay_action(part, relay, action)
+
+        # Just extra check, for clearing PID dimmers
+        if not action and relay.id in self.__dimmers:
+           del self.__dimmers[f"{relay.id}"]
 
 class terrariumAreaCooler(terrariumAreaHeater):
     pass
