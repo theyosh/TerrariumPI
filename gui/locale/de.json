@@ -796,10 +796,12 @@
       },
       "mode": {
         "disabled": "Deaktiviert",
+        "main_lights": "Hauptlichter",
         "sensors": "Sensoren",
         "timer": "Timer",
         "title": "Modus",
-        "weather": "Wetter"
+        "weather": "Wetter",
+        "weather_inverse": "Wetter Nacht/Tag"
       },
       "now": "jetzt",
       "period": {
