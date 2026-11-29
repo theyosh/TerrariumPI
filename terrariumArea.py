@@ -1075,18 +1075,14 @@ class terrariumArea(object):
     def relay_action(self, part, relay, action: bool) -> None:
 
         def _time_left(part: str, delay: float, action: bool) -> float:
-            if delay == 0:
+            if delay == 0 or action == False:
                 return delay
 
             now = int(datetime.datetime.now().timestamp())
-
-            if action:
-                time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now]
-            else:
-                time_periods = [entry[1] for entry in self.setup[part].get("timetable", []) if entry[1] <= now]
+            time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now]
 
             if len(time_periods) == 0:
-                return delay if action else 0
+                return delay
 
             return min(delay, max(0.0, time_periods[-1] + delay - now))
 
