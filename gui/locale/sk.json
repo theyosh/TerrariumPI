@@ -796,10 +796,12 @@
       },
       "mode": {
         "disabled": "Zakázané",
+        "main_lights": "Hlavné svetlá",
         "sensors": "Senzory",
         "timer": "Časovač",
         "title": "Režim",
-        "weather": "Počasie"
+        "weather": "Počasie",
+        "weather_inverse": "Počasie noc/deň"
       },
       "now": "teraz",
       "period": {
