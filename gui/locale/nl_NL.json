@@ -796,10 +796,12 @@
       },
       "mode": {
         "disabled": "Gedeactiveerd",
+        "main_lights": "Hoofd verlichting",
         "sensors": "Sensoren",
         "timer": "Klok",
         "title": "Modus",
-        "weather": "Weer"
+        "weather": "Weer",
+        "weather_inverse": "Weer nacht / dag"
       },
       "now": "nu",
       "period": {
