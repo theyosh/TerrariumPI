@@ -796,10 +796,12 @@
       },
       "mode": {
         "disabled": "Deaktivert",
+        "main_lights": "Hovedlys",
         "sensors": "Sensorer",
         "timer": "Timer",
         "title": "Modus",
-        "weather": "Vær"
+        "weather": "Vær",
+        "weather_inverse": "Været natt/dag"
       },
       "now": "nå",
       "period": {
