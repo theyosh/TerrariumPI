@@ -1345,7 +1345,10 @@ class terrariumEngine(object):
 
             # Weather data
             if self.weather is not None:
-                self.weather.update()
+                try:
+                    self.weather.update()
+                except Exception as ex:
+                    logger.warning(f"Error updating weather data from {self.weather}, error: {ex}. Will try to update next engine round after {terrariumEngine.__ENGINE_LOOP_TIMEOUT:.2f} seconds.")
 
             # System stats (needs weather update)
             self.webserver.websocket_message("systemstats", self.system_stats())
