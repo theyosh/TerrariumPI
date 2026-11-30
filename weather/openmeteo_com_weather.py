@@ -20,10 +20,10 @@ class terrariumOpenmeteo(terrariumWeather):
     # https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41
     #
     # Basic regex validation for user-entered URLs
-    VALID_SOURCE = r"^https?:\/\/api\.open-meteo\.com\/v1\/forecast\?latitude=(?P<lat>-?\d+(\.\d+)?)&longitude=(?P<long>-?\d+(\.\d+)?)(?:&.*)?$"
+    VALID_SOURCE = r"^https?:\/\/api\.open-meteo\.com\/v1\/forecast\?latitude=(?P<lat>-?\d+(\.\d+)?)&longitude=(?P<long>-?\d+(\.\d+)?)(&location=(?P<location>.*))?(?:&.*)?$"
 
     # Shown in GUI as example
-    INFO_SOURCE = "https://api.open-meteo.com/v1/forecast?latitude=[LAT]&longitude=[LON]"
+    INFO_SOURCE = "https://api.open-meteo.com/v1/forecast?latitude=[LAT]&longitude=[LON]&location=[NAME]"
 
     @staticmethod
     def _weathercode_to_description(code):
@@ -101,6 +101,7 @@ class terrariumOpenmeteo(terrariumWeather):
         self._device["geo"] = {"lat": float(coordinates.group("lat")), "long": float(coordinates.group("long"))}
         self._device["url"] = "https://open-meteo.com/"
         self._device["credits"] = "Open-Meteo.com weather data"
+        self._device["city"] = coordinates.group("location") or None
 
         return_data = {"forecast": {}, "history": {}}
 
