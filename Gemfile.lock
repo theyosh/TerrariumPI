@@ -137,7 +137,7 @@ GEM
     pathutil (0.16.2)
       forwardable-extended (~> 2.6)
     prism (2.1.0)
-    public_suffix (7.0.5)
+    public_suffix (7.1.0)
     racc (1.8.1)
     rainbow (3.1.1)
     rake (13.4.2)
