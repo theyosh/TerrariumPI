@@ -339,4 +339,4 @@ More screenshots can be found
 
 ## About
 
-A live version is running at: <https://terrarium.theyosh.nl/index.html>.
+A live version is running at: <https://terrarium.theyosh.nl/>.
