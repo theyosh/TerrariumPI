@@ -220,7 +220,7 @@ class terrariumRelay(object):
 
         if changed:
             if self._DIMMER:
-               logger.info(
+                logger.info(
                     f"Toggled dimmer {self} from state {old_state:.0f}% to state {new_state:.0f}% in {time.time()-start:.2f} seconds."
                 )
             else:

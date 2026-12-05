@@ -416,8 +416,8 @@ class terrariumArea(object):
                     # GUI is not calculating the correct duration for dimmers
                     relay = self.enclosure.relays[relay["id"]]
                     if relay.is_dimmer:
-                        tweaks[f'{relay.id}']["on"]["duration"] -= tweaks[f'{relay.id}']["on"]["delay"]
-                        tweaks[f'{relay.id}']["off"]["duration"] -= tweaks[f'{relay.id}']["off"]["delay"]
+                        tweaks[f"{relay.id}"]["on"]["duration"] -= tweaks[f"{relay.id}"]["on"]["delay"]
+                        tweaks[f"{relay.id}"]["off"]["duration"] -= tweaks[f"{relay.id}"]["off"]["delay"]
 
                 self.setup[period]["tweaks"] = tweaks
 
@@ -1104,7 +1104,11 @@ class terrariumArea(object):
             else:
                 # We add 45 seconds 'extra' for the delay the Terrarium engine has
                 # It only updates every 30 seconds, so the end time can be past now when checking here
-                time_periods = [entry[1] for entry in self.setup[part].get("timetable", []) if entry[0] <= now and entry[1] + 45 >= now]
+                time_periods = [
+                    entry[1]
+                    for entry in self.setup[part].get("timetable", [])
+                    if entry[0] <= now and entry[1] + 45 >= now
+                ]
 
             # print("Periods found")
             # print(time_periods)
@@ -1136,7 +1140,7 @@ class terrariumArea(object):
         delay = _time_left(part, delay, action)
         duration = max(0, _time_left(part, duration + delay, action) - delay)
 
-  #      print(f"Finale relay '{relay.name}' toggle settings area {self}: delay = {delay} seconds vs original {debug_delay}, duration = {duration} seconds vs original {debug_duration}")
+        #      print(f"Finale relay '{relay.name}' toggle settings area {self}: delay = {delay} seconds vs original {debug_delay}, duration = {duration} seconds vs original {debug_duration}")
 
         if relay.is_dimmer:
             step_size = duration / (relay.ON - relay.OFF)

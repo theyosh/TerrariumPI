@@ -899,7 +899,6 @@ class terrariumEngine(object):
                             f"Loaded relay {self.relays[relay.id]} value {'OFF' if value == 0 else 'ON'} in {time.time()-start:.2f} seconds."
                         )
 
-
     def scan_new_relays(self) -> None:
         for relay in terrariumRelay.scan_relays(callback=self.callback_relay):
             if relay.id not in self.settings["exclude_ids"] and relay.id not in self.relays:
@@ -1362,7 +1361,9 @@ class terrariumEngine(object):
                 try:
                     self.weather.update()
                 except Exception as ex:
-                    logger.warning(f"Error updating weather data from {self.weather}, error: {ex}. Will try to update next engine round after {terrariumEngine.__ENGINE_LOOP_TIMEOUT:.2f} seconds.")
+                    logger.warning(
+                        f"Error updating weather data from {self.weather}, error: {ex}. Will try to update next engine round after {terrariumEngine.__ENGINE_LOOP_TIMEOUT:.2f} seconds."
+                    )
 
             # System stats (needs weather update)
             self.webserver.websocket_message("systemstats", self.system_stats())
