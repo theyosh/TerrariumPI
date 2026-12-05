@@ -889,9 +889,16 @@ class terrariumEngine(object):
                 else:
                     # Force a the new measurement value in the database
                     relay.update(value, True)
-                    relayLogger.info(
-                        f"Loaded relay {self.relays[relay.id]} value {value:.2f} in {time.time()-start:.2f} seconds."
-                    )
+                    if relay.is_dimmer:
+                        relayLogger.info(
+                            f"Loaded dimmer {self.relays[relay.id]} value {value:.0f}% in {time.time()-start:.2f} seconds."
+                        )
+
+                    else:
+                        relayLogger.info(
+                            f"Loaded relay {self.relays[relay.id]} value {'OFF' if value == 0 else 'ON'} in {time.time()-start:.2f} seconds."
+                        )
+
 
     def scan_new_relays(self) -> None:
         for relay in terrariumRelay.scan_relays(callback=self.callback_relay):
@@ -945,6 +952,7 @@ class terrariumEngine(object):
                 current_value = relay.value
 
             start = time.time()
+            new_value = None
             try:
                 new_value = self.relays[relay.id].update()
             except terrariumRelayUpdateException:
@@ -965,9 +973,15 @@ class terrariumEngine(object):
             db_time = (time.time() - start) - measurement_time
             self.webserver.websocket_message("relay", {"id": relay.id, "value": new_value})
 
-            relayLogger.info(
-                f"Updated relay {self.relays[relay.id]} with new value {new_value:.2f} in {measurement_time+db_time:.2f} seconds."
-            )
+            if relay.is_dimmer:
+                relayLogger.info(
+                    f"Updated dimmer {self.relays[relay.id]} with value {new_value:.0f}% in {measurement_time+db_time:.2f} seconds."
+                )
+            else:
+                relayLogger.info(
+                    f"Updated relay {self.relays[relay.id]} with value {'OFF' if new_value == 0 else 'ON'} in {measurement_time+db_time:.2f} seconds."
+                )
+
             relayLogger.debug(
                 f"Updated relay {self.relays[relay.id]} with new value {new_value:.2f}. M: {measurement_time:.2f} sec, DB:{db_time:.2f} sec."
             )

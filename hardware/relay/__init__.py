@@ -41,6 +41,7 @@ class terrariumRelay(object):
 
     _CACHE_TIMEOUT = 30
     _UPDATE_TIME_OUT = 10
+    _DIMMER = False
 
     @classproperty
     def available_hardware(__cls__):
@@ -198,15 +199,19 @@ class terrariumRelay(object):
             return False
 
         changed = False
+        old_state = None
+        start = time.time()
         if self.state != new_state or terrariumUtils.is_true(force):
-            start = time.time()
             old_state = self.state
 
             try:
                 self.__set_hardware_value(new_state)
 
             except Exception as ex:
-                logger.error(f"Error changing state for relay {self} to {new_state} :{ex}")
+                if self._DIMMER:
+                    logger.error(f"Error changing state for dimmer {self} to {new_state:.0f}% :{ex}")
+                else:
+                    logger.error(f"Error changing state for relay {self} to {'OFF' if new_state == 0 else 'ON'} :{ex}")
 
             if (old_state is not None) or (old_state is None and new_state == 0):
                 # This is due to a bug that will graph 0 watt usage in the graph after rebooting.
@@ -214,9 +219,14 @@ class terrariumRelay(object):
                 changed = old_state != self.state
 
         if changed:
-            logger.info(
-                f"Toggled relay {self} from state '{old_state}' to state '{new_state}' in {time.time()-start:.2f} seconds."
-            )
+            if self._DIMMER:
+               logger.info(
+                    f"Toggled dimmer {self} from state {old_state:.0f}% to state {new_state:.0f}% in {time.time()-start:.2f} seconds."
+                )
+            else:
+                logger.info(
+                    f"Toggled relay {self} from state {'OFF' if old_state == 0 else 'ON'} to state {'OFF' if new_state == 0 else 'ON'} in {time.time()-start:.2f} seconds."
+                )
 
             if not no_callback and self.callback is not None:
                 self.callback(self.id, new_state)
@@ -297,6 +307,7 @@ class terrariumRelay(object):
 class terrariumRelayDimmer(terrariumRelay):
     TYPE = None
     _DIMMER_MAXDIM = None
+    _DIMMER = True
 
     def __init__(self, relay_id, _, address, name: str = "", calibration={}, prev_state=None, callback=None) -> None:
         self._dimmer_offset = 0

@@ -106,7 +106,7 @@ class terrariumArea(object):
         return powered
 
     def _time_table(self) -> bool:
-        def make_time_table(begin, end, on_period: int = 0, off_period: int = 0):
+        def make_time_table(begin, end, on_period: float = 0.0, off_period: float = 0.0):
             logger.debug(
                 f"Make new time table for {self}. Begin: {begin}, End: {end}, On: {on_period}, Off: {off_period}"
             )
@@ -140,7 +140,7 @@ class terrariumArea(object):
                 begin += datetime.timedelta(hours=24)
                 end += datetime.timedelta(hours=24)
 
-            if 0 == on_period and 0 == off_period:
+            if 0.0 == on_period and 0.0 == off_period:
                 logger.debug(f"Area {self} is full period usage")
                 periods.append((int(begin.timestamp()), int(end.timestamp())))
                 duration += periods[-1][1] - periods[-1][0]
@@ -150,7 +150,7 @@ class terrariumArea(object):
                 while begin < end:
                     # The 'on' period is to big for the rest of the total timer time. So reduce it to the max left time
                     if (begin + datetime.timedelta(seconds=on_period)) > end:
-                        on_period = (end - begin).total_seconds()
+                        on_period = float((end - begin).total_seconds())
 
                     # Add new entry int he time table
                     periods.append(
@@ -372,8 +372,8 @@ class terrariumArea(object):
                         if len(values) == 1:
                             values = [0, values[0]]
 
-                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = float(values[0]) * 60.0
-                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["duration"] = float(values[1]) * 60.0
+                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = int(values[0]) * 60
+                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["duration"] = int(values[1]) * 60
 
                         values = self.setup[period][
                             ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "off_" + relay.id
@@ -381,17 +381,18 @@ class terrariumArea(object):
                         if len(values) == 1:
                             values = [0, values[0]]
 
-                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = float(values[0]) * 60.0
-                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["duration"] = float(values[1]) * 60.0
+                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = int(values[0]) * 60
+                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["duration"] = int(values[1]) * 60
                     else:
                         value = self.setup[period][
                             ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "on_" + relay.id
                         ]
-                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = float(value) * 60.0
+                        self.setup[period]["tweaks"][f"{relay.id}"]["on"]["delay"] = int(value) * 60
                         value = self.setup[period][
                             ("dimmer_duration_" if relay.is_dimmer else "relay_delay_") + "off_" + relay.id
                         ]
-                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = float(value) * 60.0
+                        self.setup[period]["tweaks"][f"{relay.id}"]["off"]["delay"] = int(value) * 60
+
             else:
                 # New tweaks loading
                 tweaks = {}
@@ -403,14 +404,20 @@ class terrariumArea(object):
                     value_off = [int(value) for value in str(relay["off"]).split(",")]
                     tweaks[f'{relay["id"]}'] = {
                         "on": {
-                            "delay": 0 if len(value_on) == 0 else float(value_on[0]) * 60.0,
-                            "duration": 0 if len(value_on) == 1 else float(value_on[1]) * 60.0,
+                            "delay": 0 if len(value_on) == 0 else int(value_on[0]) * 60,
+                            "duration": 0 if len(value_on) == 1 else int(value_on[1]) * 60,
                         },
                         "off": {
-                            "delay": 0 if len(value_off) == 0 else float(value_off[0]) * 60.0,
-                            "duration": 0 if len(value_off) == 1 else float(value_off[1]) * 60.0,
+                            "delay": 0 if len(value_off) == 0 else int(value_off[0]) * 60,
+                            "duration": 0 if len(value_off) == 1 else int(value_off[1]) * 60,
                         },
                     }
+
+                    # GUI is not calculating the correct duration for dimmers
+                    relay = self.enclosure.relays[relay["id"]]
+                    if relay.is_dimmer:
+                        tweaks[f'{relay.id}']["on"]["duration"] -= tweaks[f'{relay.id}']["on"]["delay"]
+                        tweaks[f'{relay.id}']["off"]["duration"] -= tweaks[f'{relay.id}']["off"]["delay"]
 
                 self.setup[period]["tweaks"] = tweaks
 
@@ -752,6 +759,7 @@ class terrariumArea(object):
             # Make it readonly, so sensors and relay changes are still shown
             read_only = True
 
+        time_table_refresh = False
         start = time.time()
 
         light_state = "on" if self.enclosure.lights_on else "off"
@@ -870,8 +878,7 @@ class terrariumArea(object):
                 )
 
                 if toggle_relay is None:
-                    logger.info(f"Refreshing timer table for {self} based on mode {self.mode} period: {period}")
-                    self._time_table()
+                    time_table_refresh = True
                     toggle_relay = False
 
                 if toggle_relay is True and len(self.setup.get("sensors", [])) > 0:
@@ -978,6 +985,11 @@ class terrariumArea(object):
         self.state["powered"] = self._powered
         self.state["last_update"] = int(datetime.datetime.now().timestamp())
 
+        if time_table_refresh:
+            logger.info(f"Refreshing timer table for {self} based on mode {self.mode}")
+            self._time_table()
+            time_table_refresh = False
+
         logger.info(
             f"Updated area {self} in '{self.mode}' mode at enclosure {self.enclosure.name} in {time.time()-start:.2f} seconds."
         )
@@ -1074,34 +1086,57 @@ class terrariumArea(object):
 
     def relay_action(self, part, relay, action: bool) -> None:
 
-        def _time_left(part: str, delay: float, action: bool) -> float:
-            if delay == 0 or action == False:
-                return delay
+        def _time_left(part: str, duration: int, action: bool) -> int:
+            if duration == 0:
+                return duration
 
             now = int(datetime.datetime.now().timestamp())
-            time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now]
+
+            # print("timetable")
+            # print(self)
+            # print("ON" if action else "OFF")
+            # print(f"Now: {now}")
+            # print(f"Delay: {duration}")
+            # print(self.setup[part].get("timetable", []))
+
+            if action:
+                time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now]
+            else:
+                # We add 45 seconds 'extra' for the delay the Terrarium engine has
+                # It only updates every 30 seconds, so the end time can be past now when checking here
+                time_periods = [entry[1] for entry in self.setup[part].get("timetable", []) if entry[0] <= now and entry[1] + 45 >= now]
+
+            # print("Periods found")
+            # print(time_periods)
 
             if len(time_periods) == 0:
-                return delay
+                return duration if action else 0
 
-            return min(delay, max(0.0, time_periods[-1] + delay - now))
+            # print("Time left:")
+            # print(f"{min(duration, max(0, time_periods[-1] + duration - now))} seconds")
+
+            return min(duration, max(0, time_periods[-1] + duration - now))
 
         if relay.id not in self.enclosure.relays:
             return
 
-        duration = 0
         delay = 0
+        duration = 0
 
         try:
             tweaks = self.setup[part]["tweaks"][f"{relay.id}"]["on" if action else "off"]
-            duration = tweaks["duration"]
             delay = tweaks["delay"]
+            duration = tweaks["duration"]
         except Exception as ex:
             logger.debug(f'Could not find the tweaks: {relay.id}, state {"on" if action else "off"}, error: {ex}')
 
+        debug_delay = delay
+        debug_duration = duration
         # Adjust for duration and delay based on current time and timetable
-        duration = _time_left(part, duration, action)
         delay = _time_left(part, delay, action)
+        duration = max(0, _time_left(part, duration + delay, action) - delay)
+
+  #      print(f"Finale relay '{relay.name}' toggle settings area {self}: delay = {delay} seconds vs original {debug_delay}, duration = {duration} seconds vs original {debug_duration}")
 
         if relay.is_dimmer:
             step_size = duration / (relay.ON - relay.OFF)
@@ -1114,11 +1149,11 @@ class terrariumArea(object):
             if action_ok:
                 if action:
                     logger.info(
-                        f"Start the dimmer {relay.name} from {old_state}% to {relay.ON}% in {duration:.2f} seconds with a delay of {delay/60:.2f} minutes"
+                        f"Starting the dimmer {relay.name} from {old_state}% to {relay.ON}% in {duration/60:.2f} minutes with a delay of {delay/60:.2f} minutes"
                     )
                 else:
                     logger.info(
-                        f"Stopping the dimmer {relay.name} from {old_state}% to {relay.OFF}% in {duration:.2f} seconds with a delay of {delay/60:.2f} minutes"
+                        f"Stopping the dimmer {relay.name} from {old_state}% to {relay.OFF}% in {duration/60:.2f} minutes with a delay of {delay/60:.2f} minutes"
                     )
 
         else:
@@ -1126,7 +1161,7 @@ class terrariumArea(object):
 
             if action_ok:
                 logger.info(
-                    f"Set the relay {relay.name} to {relay.ON if action else relay.OFF} with a delay of {delay/60:.2f} minutes"
+                    f"Toggled the relay {relay.name} to {'on' if action else 'off'} with a delay of {delay/60:.2f} minutes"
                 )
 
     def stop(self) -> None:
