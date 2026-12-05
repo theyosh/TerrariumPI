@@ -219,8 +219,12 @@ class terrariumWeather(object):
         start = time.time()
         logger.debug(f"Loading online weather data from source: {self.address}")
 
-        data = self._get_data()
-        if len(data["forecast"].keys()) == 0:
+        try:
+            data = self._get_data()
+        except Exception:
+            data = None
+
+        if data is None or len(data["forecast"].keys()) == 0:
             logger.error(
                 f"Error loading {self}! Please check your source address: {self.address}. Took: {time.time() - start:.2f} seconds"
             )
