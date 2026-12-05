@@ -1092,13 +1092,6 @@ class terrariumArea(object):
 
             now = int(datetime.datetime.now().timestamp())
 
-            # print("timetable")
-            # print(self)
-            # print("ON" if action else "OFF")
-            # print(f"Now: {now}")
-            # print(f"Delay: {duration}")
-            # print(self.setup[part].get("timetable", []))
-
             if action:
                 time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now]
             else:
@@ -1110,14 +1103,8 @@ class terrariumArea(object):
                     if entry[0] <= now and entry[1] + 45 >= now
                 ]
 
-            # print("Periods found")
-            # print(time_periods)
-
             if len(time_periods) == 0:
                 return duration if action else 0
-
-            # print("Time left:")
-            # print(f"{min(duration, max(0, time_periods[-1] + duration - now))} seconds")
 
             return min(duration, max(0, time_periods[-1] + duration - now))
 
@@ -1134,13 +1121,9 @@ class terrariumArea(object):
         except Exception as ex:
             logger.debug(f'Could not find the tweaks: {relay.id}, state {"on" if action else "off"}, error: {ex}')
 
-        debug_delay = delay
-        debug_duration = duration
         # Adjust for duration and delay based on current time and timetable
         delay = _time_left(part, delay, action)
         duration = max(0, _time_left(part, duration + delay, action) - delay)
-
-        #      print(f"Finale relay '{relay.name}' toggle settings area {self}: delay = {delay} seconds vs original {debug_delay}, duration = {duration} seconds vs original {debug_duration}")
 
         if relay.is_dimmer:
             step_size = duration / (relay.ON - relay.OFF)
