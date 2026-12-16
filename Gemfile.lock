@@ -144,7 +144,7 @@ GEM
     rb-inotify (0.11.1)
       ffi (~> 1.0)
     redcarpet (3.6.1)
-    rexml (3.4.7)
+    rexml (3.4.8)
     rouge (4.7.0)
     safe_yaml (1.0.5)
     sass-embedded (1.109.0-x86_64-linux-gnu)
