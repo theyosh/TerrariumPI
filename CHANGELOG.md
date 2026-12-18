@@ -2,6 +2,331 @@ Changelog
 =========
 
 
+4.17.0 (2026-12-18)
+-------------------
+
+**New**
+------
+
+- Add new release post. [TheYOSH]
+- Add weather location name for OpenMeteo. [TheYOSH]
+- Add missing translations. [TheYOSH]
+- Add EOF python package for Trixie. [TheYOSH]
+- Add trixie build. [TheYOSH]
+- Add missing translations. [TheYOSH]
+- Add Mastodon Notification support. [TheYOSH]
+- Add Mastodon link. [TheYOSH]
+- Add missing favicons. [TheYOSH]
+- Add custom header for Mastodon. [TheYOSH]
+
+**Fixes**
+------
+
+- Change import name for datetime module. Final fix for correctly
+  applying delays and dimmer duration at the right time. Ref [#1124](https://github.com/theyosh/TerrariumPI/issues/1124).
+  [TheYOSH]
+- Fix live link. [TheYOSH]
+- Refactor relay logic and fix incorrect delays for areas (2) [TheYOSH]
+
+  Ref #d06cb749d2e71369f875215a9b682cb9be2387cb
+- Fix off delay. [TheYOSH]
+- Refactor relay logic and fix incorrect delays for areas. [TheYOSH]
+
+  - All areas have a delay and dimmer duration options now. The GUI did show it, but software did not take it in account.
+  - When there was a delay in starting up the relay, or a dimmer with a duration, it could happen that when the relay is toggled of, the delay and or duration is done over again. While the relay was already on for more than the delay or duration period. Ref [#1124](https://github.com/theyosh/TerrariumPI/issues/1124)
+  -  Better fix for next day sunrise logic. Now there is a 4 minute delay in which you cannot switch the relay back on after the sunset time. This was 15 minutes always (even during the day) Ref [#1124](https://github.com/theyosh/TerrariumPI/issues/1124)
+  -  Fixed timer logic when the main lights area is updated for depending areas. Those area have the mode 'main_lights'.
+- Merge pull request [#1123](https://github.com/theyosh/TerrariumPI/issues/1123) from manolof/fix/startup-offset. [TheYOSH]
+
+  Apply the sensor offset to startup readings
+- Apply the sensor offset to startup readings. [manolof]
+- Fix Star History. [TheYOSH]
+- Merge pull request [#1113](https://github.com/theyosh/TerrariumPI/issues/1113) from PingouinFerreux/fix/star-history-chart.
+  [TheYOSH]
+
+  Fix Star History chart
+- Fix Star History chart. [PingouinFerreux]
+
+  The Star History chart in the README is currently broken and no longer renders. Update the chart links to a working endpoint so the star history of this project is visible again.
+- Fix already ended player. [TheYOSH]
+- Fix select pull downs. [TheYOSH]
+- Fix Audio Area timer mode. [#1110](https://github.com/theyosh/TerrariumPI/issues/1110). [TheYOSH]
+- Fix Buster installer and build. [TheYOSH]
+- More Trixie fixes. [TheYOSH]
+- Trixie fixes. [TheYOSH]
+- Fix caching headers. [TheYOSH]
+- Fix python deprecation. [TheYOSH]
+- Fix webcam notifications. Add missing image. [TheYOSH]
+- Better fix isNumber check. [TheYOSH]
+- Fix missing UVC indicator and translation. [TheYOSH]
+- Fix cbor2 version to 6.1.2 due to build issues. [TheYOSH]
+- Fix floating values with `.0` [#1106](https://github.com/theyosh/TerrariumPI/issues/1106). [TheYOSH]
+- Fix backend translations. [TheYOSH]
+- Fix duplicate messages. [TheYOSH]
+- Fix documentation search. [TheYOSH]
+
+**Updates**
+------
+
+- Update libraries. [TheYOSH]
+- Update version number. [TheYOSH]
+- Update libaries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Catch failing weather updates. [TheYOSH]
+- Update Libraries. [TheYOSH]
+- Update Libraries. [TheYOSH]
+- Update Libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update Libraries. [TheYOSH]
+- Update NodeJs libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update NodeJS libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Final update Audio player. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Trixie updates. [TheYOSH]
+- More cbor2 updates. [TheYOSH]
+- Update Docker builds and installer. Adding Trixie support. [TheYOSH]
+- Update Python library setuptools. [TheYOSH]
+- Codacy updates. [TheYOSH]
+- Update codeql-analysis.yml. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update NodeJS libraries. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update NodeJs libraries. [TheYOSH]
+- Library updates. [TheYOSH]
+- Update depending Python library. [TheYOSH]
+- Update NodeJS libraries. [TheYOSH]
+- Update python translations. [TheYOSH]
+- Update documentation. [TheYOSH]
+- Update sponsor links. [TheYOSH]
+- Update libraries. [TheYOSH]
+- Update Mastodon contact. [TheYOSH]
+- Update  Fediverse handle. [TheYOSH]
+
+**Other**
+------
+
+- Small typo. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- Rename datetime import module and add human duration formatting
+  function. [TheYOSH]
+- Smoother dimmer duration by using float values. Do not toggle to
+  dimmer end when stopping TerrariumPI. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Clean up debug. [TheYOSH]
+- Dos2Unix lines. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- Beter error handling faulty weather data. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Translated using Weblate (Slovak) [TheYOSH]
+
+  Currently translated at 100.0% (1164 of 1164 strings)
+- Translated using Weblate (Dutch) [TheYOSH]
+
+  Currently translated at 100.0% (1164 of 1164 strings)
+- Translated using Weblate (Norwegian Bokmål) [TheYOSH]
+
+  Currently translated at 100.0% (1164 of 1164 strings)
+- Translated using Weblate (German) [TheYOSH]
+
+  Currently translated at 100.0% (1164 of 1164 strings)
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Translated using Weblate (Italian) [TheYOSH]
+
+  Currently translated at 100.0% (120 of 120 strings)
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Merge pull request [#1121](https://github.com/theyosh/TerrariumPI/issues/1121) from theyosh/dependabot/pip/pillow-13.0.0.
+  [TheYOSH]
+
+  Bump pillow from 12.3.0 to 13.0.0
+- Bump pillow from 12.3.0 to 13.0.0. [dependabot[bot]]
+
+  Bumps [pillow](https://github.com/python-pillow/Pillow) from 12.3.0 to 13.0.0.
+  - [Release notes](https://github.com/python-pillow/Pillow/releases)
+  - [Changelog](https://github.com/python-pillow/Pillow/blob/main/CHANGES.rst)
+  - [Commits](https://github.com/python-pillow/Pillow/compare/12.3.0...13.0.0)
+
+  ---
+  updated-dependencies:
+  - dependency-name: pillow
+    dependency-version: 13.0.0
+    dependency-type: direct:production
+  ...
+- Merge pull request [#1122](https://github.com/theyosh/TerrariumPI/issues/1122) from
+  theyosh/dependabot/pip/setuptools-84.1.0. [TheYOSH]
+
+  Bump setuptools from 83.0.0 to 84.1.0
+- Bump setuptools from 83.0.0 to 84.1.0. [dependabot[bot]]
+
+  Bumps [setuptools](https://github.com/pypa/setuptools) from 83.0.0 to 84.1.0.
+  - [Release notes](https://github.com/pypa/setuptools/releases)
+  - [Changelog](https://github.com/pypa/setuptools/blob/main/NEWS.rst)
+  - [Commits](https://github.com/pypa/setuptools/compare/v83.0.0...v84.1.0)
+
+  ---
+  updated-dependencies:
+  - dependency-name: setuptools
+    dependency-version: 84.1.0
+    dependency-type: direct:production
+  ...
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Refactor old Debian OS docker images. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Docker build cleanup. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Merge pull request [#1117](https://github.com/theyosh/TerrariumPI/issues/1117) from theyosh/dependabot/pip/pip-26.2.
+  [TheYOSH]
+
+  Bump pip from 26.1.2 to 26.2
+- Bump pip from 26.1.2 to 26.2. [dependabot[bot]]
+
+  Bumps [pip](https://github.com/pypa/pip) from 26.1.2 to 26.2.
+  - [Changelog](https://github.com/pypa/pip/blob/main/NEWS.rst)
+  - [Commits](https://github.com/pypa/pip/compare/26.1.2...26.2)
+
+  ---
+  updated-dependencies:
+  - dependency-name: pip
+    dependency-version: '26.2'
+    dependency-type: direct:production
+  ...
+- Cleanup. [TheYOSH]
+- Merge pull request [#1115](https://github.com/theyosh/TerrariumPI/issues/1115) from theyosh/dependabot/pip/icalendar-7.1.3.
+  [TheYOSH]
+
+  Bump icalendar from 7.1.2 to 7.1.3
+- Bump icalendar from 7.1.2 to 7.1.3. [dependabot[bot]]
+
+  Bumps [icalendar](https://github.com/collective/icalendar) from 7.1.2 to 7.1.3.
+  - [Release notes](https://github.com/collective/icalendar/releases)
+  - [Changelog](https://github.com/collective/icalendar/blob/main/CHANGES.rst)
+  - [Commits](https://github.com/collective/icalendar/compare/v7.1.2...v7.1.3)
+
+  ---
+  updated-dependencies:
+  - dependency-name: icalendar
+    dependency-version: 7.1.3
+    dependency-type: direct:production
+  ...
+- New Svelte GUI build. [TheYOSH]
+- Show a error message on 64 bit OS. [#1114](https://github.com/theyosh/TerrariumPI/issues/1114). [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Merge pull request [#1111](https://github.com/theyosh/TerrariumPI/issues/1111) from
+  theyosh/dependabot/pip/cryptography-50.0.0. [TheYOSH]
+
+  Bump cryptography from 49.0.0 to 50.0.0
+- Bump cryptography from 49.0.0 to 50.0.0. [dependabot[bot]]
+
+  Bumps [cryptography](https://github.com/pyca/cryptography) from 49.0.0 to 50.0.0.
+  - [Changelog](https://github.com/pyca/cryptography/blob/main/CHANGELOG.rst)
+  - [Commits](https://github.com/pyca/cryptography/compare/49.0.0...50.0.0)
+
+  ---
+  updated-dependencies:
+  - dependency-name: cryptography
+    dependency-version: 50.0.0
+    dependency-type: direct:production
+  ...
+- New Svelte GUI build. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Merge branch 'develop' [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- Cleanup spacing. [TheYOSH]
+- Trixie needs OS libraries. [TheYOSH]
+- Downgrade python package. [TheYOSH]
+- Workflow cleanup. [TheYOSH]
+- Cleanup workfow file. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Merge pull request [#1108](https://github.com/theyosh/TerrariumPI/issues/1108) from theyosh/dependabot/pip/pillow-12.3.0.
+  [TheYOSH]
+
+  Bump pillow from 12.2.0 to 12.3.0
+- Bump pillow from 12.2.0 to 12.3.0. [dependabot[bot]]
+
+  Bumps [pillow](https://github.com/python-pillow/Pillow) from 12.2.0 to 12.3.0.
+  - [Release notes](https://github.com/python-pillow/Pillow/releases)
+  - [Changelog](https://github.com/python-pillow/Pillow/blob/main/CHANGES.rst)
+  - [Commits](https://github.com/python-pillow/Pillow/compare/12.2.0...12.3.0)
+
+  ---
+  updated-dependencies:
+  - dependency-name: pillow
+    dependency-version: 12.3.0
+    dependency-type: direct:production
+  ...
+- Python code is blacked. [TheYOSH]
+- Cache favicon. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- Optimize static file compression. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Translated using Weblate (Slovak) [TheYOSH]
+
+  Currently translated at 100.0% (1162 of 1162 strings)
+- Translated using Weblate (Dutch) [TheYOSH]
+
+  Currently translated at 100.0% (1162 of 1162 strings)
+- Translated using Weblate (Norwegian Bokmål) [TheYOSH]
+
+  Currently translated at 100.0% (1162 of 1162 strings)
+- Translated using Weblate (English (United Kingdom)) [TheYOSH]
+
+  Currently translated at 100.0% (1162 of 1162 strings)
+- Translated using Weblate (German) [TheYOSH]
+
+  Currently translated at 100.0% (1162 of 1162 strings)
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Correct UVC sensor menu item. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Support Brotli compression. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Python code is blacked. [TheYOSH]
+- Remove inverse colour. [TheYOSH]
+- Encrypt Mastodon settings. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+- Translated using Weblate (English (United Kingdom)) [TheYOSH]
+
+  Currently translated at 100.0% (1159 of 1159 strings)
+- Translated using Weblate (German) [TheYOSH]
+
+  Currently translated at 100.0% (1159 of 1159 strings)
+- New Svelte GUI build. [TheYOSH]
+- New Svelte GUI build. [TheYOSH]
+
+
 4.16.0 (2026-06-23)
 -------------------
 
@@ -30,6 +355,7 @@ Changelog
 **Updates**
 ------
 
+- Update changelog. [TheYOSH]
 - Update version number. [TheYOSH]
 - Update NodeJS packages. [TheYOSH]
 - Update DimmerLink documentation. [TheYOSH]
