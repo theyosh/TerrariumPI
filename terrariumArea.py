@@ -4,7 +4,7 @@ import terrariumLogging
 logger = terrariumLogging.logging.getLogger(__name__)
 
 import copy
-import datetime
+import datetime as dt
 import time
 
 import statistics
@@ -113,32 +113,32 @@ class terrariumArea(object):
             periods = []
             duration = 0
 
-            now = datetime.datetime.now()
+            now = dt.datetime.now()
 
-            if not isinstance(begin, datetime.datetime):
+            if not isinstance(begin, dt.datetime):
                 begin = now.replace(hour=begin.hour, minute=begin.minute, second=begin.second)
 
-            if not isinstance(end, datetime.datetime):
+            if not isinstance(end, dt.datetime):
                 end = now.replace(hour=end.hour, minute=end.minute, second=end.second)
 
             if begin >= end:
                 logger.debug(f"Begin time is bigger then end time (swap). Add 24 hours to end time (next day) {self}")
-                end += datetime.timedelta(hours=24)
-                if begin <= now + datetime.timedelta(hours=24) < end:
+                end += dt.timedelta(hours=24)
+                if begin <= now + dt.timedelta(hours=24) < end:
                     # Calculating this at a timestamp before the begin time, can case a power down, while the end time has not passed (previous day on)
-                    begin -= datetime.timedelta(hours=24)
-                    end -= datetime.timedelta(hours=24)
+                    begin -= dt.timedelta(hours=24)
+                    end -= dt.timedelta(hours=24)
 
-            if now < begin - datetime.timedelta(hours=24):
+            if now < begin - dt.timedelta(hours=24):
                 logger.debug(
                     f"Current time should be running after next day. Period is upcoming. Subtracting 24 hours {self}"
                 )
-                begin -= datetime.timedelta(hours=24)
-                end -= datetime.timedelta(hours=24)
+                begin -= dt.timedelta(hours=24)
+                end -= dt.timedelta(hours=24)
             elif now > end:
-                logger.debug(f"Current time past end. Period is pasted. Use next day by adding 24 hours {self}")
-                begin += datetime.timedelta(hours=24)
-                end += datetime.timedelta(hours=24)
+                logger.debug(f"Current time past end. Period is past. Use next day by adding 24 hours {self}")
+                begin += dt.timedelta(hours=24)
+                end += dt.timedelta(hours=24)
 
             if 0.0 == on_period and 0.0 == off_period:
                 logger.debug(f"Area {self} is full period usage")
@@ -149,17 +149,17 @@ class terrariumArea(object):
                 logger.debug(f"Area {self} has different periods")
                 while begin < end:
                     # The 'on' period is to big for the rest of the total timer time. So reduce it to the max left time
-                    if (begin + datetime.timedelta(seconds=on_period)) > end:
+                    if (begin + dt.timedelta(seconds=on_period)) > end:
                         on_period = float((end - begin).total_seconds())
 
                     # Add new entry int he time table
                     periods.append(
-                        (int(begin.timestamp()), int((begin + datetime.timedelta(seconds=on_period)).timestamp()))
+                        (int(begin.timestamp()), int((begin + dt.timedelta(seconds=on_period)).timestamp()))
                     )
                     duration += periods[-1][1] - periods[-1][0]
 
                     # Increase the start time with the on and off duration for the next round
-                    begin += datetime.timedelta(seconds=on_period + off_period)
+                    begin += dt.timedelta(seconds=on_period + off_period)
 
             data = {"periods": periods, "duration": duration}
             logger.debug(f"New time table for {self}")
@@ -192,53 +192,53 @@ class terrariumArea(object):
             sunrise = (
                 self.enclosure.weather.sunrise
                 if "weather" == self.mode
-                else self.enclosure.weather.sunset - datetime.timedelta(hours=24)
+                else self.enclosure.weather.sunset - dt.timedelta(hours=24)
             )
             sunset = self.enclosure.weather.sunset if "weather" == self.mode else self.enclosure.weather.sunrise
 
             next_sunrise = (
                 self.enclosure.weather.next_sunrise
                 if "weather" == self.mode
-                else self.enclosure.weather.next_sunset - datetime.timedelta(hours=24)
+                else self.enclosure.weather.next_sunset - dt.timedelta(hours=24)
             )
             next_sunset = (
                 self.enclosure.weather.next_sunset if "weather" == self.mode else self.enclosure.weather.next_sunrise
             )
 
             max_hours = self.setup["max_day_hours"]
-            if max_hours != 0 and (sunset - sunrise) > datetime.timedelta(hours=max_hours):
+            if max_hours != 0 and (sunset - sunrise) > dt.timedelta(hours=max_hours):
                 # On period to long, so reduce the on period by shifting the sunrise and sunset times closer to each other
-                seconds_difference = ((sunset - sunrise) - datetime.timedelta(hours=max_hours)) / 2
+                seconds_difference = ((sunset - sunrise) - dt.timedelta(hours=max_hours)) / 2
                 sunrise += seconds_difference
                 sunset -= seconds_difference
 
-            if max_hours != 0 and (next_sunset - next_sunrise) > datetime.timedelta(hours=max_hours):
+            if max_hours != 0 and (next_sunset - next_sunrise) > dt.timedelta(hours=max_hours):
                 # On period to long, so reduce the on period by shifting the sunrise and sunset times closer to each other
-                seconds_difference = ((next_sunset - next_sunrise) - datetime.timedelta(hours=max_hours)) / 2
+                seconds_difference = ((next_sunset - next_sunrise) - dt.timedelta(hours=max_hours)) / 2
                 next_sunrise += seconds_difference
                 next_sunset -= seconds_difference
 
             min_hours = self.setup["min_day_hours"]
-            if min_hours != 0 and (sunset - sunrise) < datetime.timedelta(hours=min_hours):
+            if min_hours != 0 and (sunset - sunrise) < dt.timedelta(hours=min_hours):
                 # On period to short, so extend the on period by shifting the sunrise and sunset times away from to each other
-                seconds_difference = (datetime.timedelta(hours=min_hours) - (sunset - sunrise)) / 2
+                seconds_difference = (dt.timedelta(hours=min_hours) - (sunset - sunrise)) / 2
                 sunrise -= seconds_difference
                 sunset += seconds_difference
 
-            if min_hours != 0 and (next_sunset - next_sunrise) < datetime.timedelta(hours=min_hours):
+            if min_hours != 0 and (next_sunset - next_sunrise) < dt.timedelta(hours=min_hours):
                 # On period to short, so extend the on period by shifting the sunrise and sunset times away from to each other
-                seconds_difference = (datetime.timedelta(hours=min_hours) - (next_sunset - next_sunrise)) / 2
+                seconds_difference = (dt.timedelta(hours=min_hours) - (next_sunset - next_sunrise)) / 2
                 next_sunrise -= seconds_difference
                 next_sunset += seconds_difference
 
             shift_hours = self.setup["shift_day_hours"]
             if shift_hours != 0:
                 # Shift the times back or forth...
-                sunrise += datetime.timedelta(hours=shift_hours)
-                sunset += datetime.timedelta(hours=shift_hours)
+                sunrise += dt.timedelta(hours=shift_hours)
+                sunset += dt.timedelta(hours=shift_hours)
 
-                next_sunrise += datetime.timedelta(hours=shift_hours)
-                next_sunset += datetime.timedelta(hours=shift_hours)
+                next_sunrise += dt.timedelta(hours=shift_hours)
+                next_sunset += dt.timedelta(hours=shift_hours)
 
             # Default day and night schedule:
             timetable["day"] = make_time_table(sunrise, sunset)
@@ -246,12 +246,12 @@ class terrariumArea(object):
 
             # Pick the next day (but wait for 4 minutes extra, else the 'next' day end time, is later in time than now.)
             # This happens when the days become longer.
-            if datetime.datetime.now() + datetime.timedelta(minutes=4) > sunset:
+            if dt.datetime.now() + dt.timedelta(minutes=4) > sunset:
                 timetable["day"] = make_time_table(next_sunrise, next_sunset)
 
             # Night is still active till sunrise
-            if datetime.datetime.now() < sunrise:
-                timetable["night"] = make_time_table(sunset - datetime.timedelta(hours=24), sunrise)
+            if dt.datetime.now() < sunrise:
+                timetable["night"] = make_time_table(sunset - dt.timedelta(hours=24), sunrise)
 
         elif "timer" == self.mode:
             for period in self.PERIODS:
@@ -260,13 +260,13 @@ class terrariumArea(object):
 
                 begin = None
                 try:
-                    begin = datetime.time.fromisoformat(self.setup[period]["begin"])
+                    begin = dt.time.fromisoformat(self.setup[period]["begin"])
                 except Exception as ex:
                     logger.exception(f'Error loading begin time: {self.setup[period]["begin"]} - {ex}')
 
                 end = None
                 try:
-                    end = datetime.time.fromisoformat(self.setup[period]["end"])
+                    end = dt.time.fromisoformat(self.setup[period]["end"])
                 except Exception as ex:
                     logger.exception(f'Error loading end time: {self.setup[period]["end"]} - {ex}')
 
@@ -301,7 +301,7 @@ class terrariumArea(object):
         if self.state.get("last_update", None) is None:
             self.state = {
                 "is_day": self.setup.get("is_day", None),
-                "last_update": int(datetime.datetime(1970, 1, 1).timestamp()),
+                "last_update": int(dt.datetime(1970, 1, 1).timestamp()),
                 "powered": None,
             }
 
@@ -347,7 +347,6 @@ class terrariumArea(object):
                     else float(self.setup[period][float_value])
                 )
 
-            # Load extra tweaks
             self.setup[period]["tweaks"] = {}
             if data[period].get("tweaks", None) in [None, {}]:
                 # Legacy tweaks loading
@@ -448,12 +447,12 @@ class terrariumArea(object):
 
             # 12-Stunden Format: "2:30 PM"
             if period_str.upper().endswith((" AM", " PM")):
-                time_obj = datetime.datetime.strptime(period_str.upper(), "%I:%M %p")
+                time_obj = dt.datetime.strptime(period_str.upper(), "%I:%M %p")
                 return time_obj.strftime("%H:%M")
 
             # 24-Stunden Format: "14:30"
             elif ":" in period_str:
-                time_obj = datetime.datetime.strptime(period_str, "%H:%M")
+                time_obj = dt.datetime.strptime(period_str, "%H:%M")
                 return time_obj.strftime("%H:%M")  # Normalisiert auch die Formatierung
 
             # Sekunden als String: "3600"
@@ -513,12 +512,12 @@ class terrariumArea(object):
 
                 else:
                     # We need the previous period start time and adding the 'after' period duration
-                    period_timestamp = datetime.time.fromisoformat(
+                    period_timestamp = dt.time.fromisoformat(
                         self.state["variation"]["periods"][periods - 1]["start"]
                     )
-                    period_timestamp = datetime.datetime.now().replace(
+                    period_timestamp = dt.datetime.now().replace(
                         hour=period_timestamp.hour, minute=period_timestamp.minute
-                    ) + datetime.timeldeta(minute=int(variation.get("period")))
+                    ) + dt.timedelta(minutes=int(variation.get("period")))
                     period_timestamp = period_timestamp.strftime("%H:%M")
 
             if periods > 0:
@@ -542,7 +541,7 @@ class terrariumArea(object):
             logger.debug(f"Area {self} does not have a timer table")
             return False
 
-        now = int(datetime.datetime.now().timestamp())
+        now = int(dt.datetime.now().timestamp())
         for time_schedule in self.setup[period]["timetable"]:
             if now < time_schedule[0]:
                 logger.debug(f"Area {self} is not time yet. Period has to start first.")
@@ -563,7 +562,7 @@ class terrariumArea(object):
             return
 
         # Get the current time in minutes
-        now = datetime.datetime.now().time()
+        now = dt.datetime.now().time()
         # Loop over the periods to find the current period
         period = None
         if self.state["variation"]["script"] or self.state["variation"]["external"]:
@@ -596,9 +595,9 @@ class terrariumArea(object):
 
             if value is not None:
                 period = {
-                    "start": (datetime.datetime.now() - datetime.timedelta(minutes=2)).time(),
+                    "start": (dt.datetime.now() - dt.timedelta(minutes=2)).time(),
                     "end": (
-                        datetime.datetime.now() + datetime.timedelta(minutes=2)
+                        dt.datetime.now() + dt.timedelta(minutes=2)
                     ).time(),  # By default, we stop at the end of the day
                     "start_value": str(value),
                     "end_value": str(
@@ -616,14 +615,14 @@ class terrariumArea(object):
             if weather_current_source is None:
                 return
 
-            current_timestamp = int((datetime.datetime.now() - datetime.timedelta(hours=24)).timestamp())
+            current_timestamp = int((dt.datetime.now() - dt.timedelta(hours=24)).timestamp())
             for counter, history in enumerate(self.enclosure.engine.weather.history):
                 if current_timestamp <= history["timestamp"] + time.timezone:
                     period = {
-                        "start": datetime.datetime.fromtimestamp(
+                        "start": dt.datetime.fromtimestamp(
                             int(self.enclosure.engine.weather.history[counter - 1]["timestamp"] + time.timezone)
                         ),
-                        "end": datetime.datetime.fromtimestamp(int(history["timestamp"] + time.timezone)),
+                        "end": dt.datetime.fromtimestamp(int(history["timestamp"] + time.timezone)),
                         "start_value": str(self.enclosure.engine.weather.history[counter - 1][weather_current_source]),
                         "end_value": str(history[weather_current_source]),
                     }
@@ -631,11 +630,11 @@ class terrariumArea(object):
 
         else:
             for item in self.state["variation"]["periods"]:
-                if now >= datetime.time.fromisoformat(item["start"]) and now < datetime.time.fromisoformat(item["end"]):
+                if now >= dt.time.fromisoformat(item["start"]) and now < dt.time.fromisoformat(item["end"]):
                     # Fond the right period, so save and stop looping
                     period = copy.copy(item)
-                    period["start"] = datetime.time.fromisoformat(item["start"])
-                    period["end"] = datetime.time.fromisoformat(item["end"])
+                    period["start"] = dt.time.fromisoformat(item["start"])
+                    period["end"] = dt.time.fromisoformat(item["end"])
                     break
 
         if period is None:
@@ -664,8 +663,8 @@ class terrariumArea(object):
         # Get the total duration of the period in seconds
         period_duration = round(
             (
-                datetime.datetime.now().replace(hour=period["end"].hour, minute=period["end"].minute)
-                - datetime.datetime.now().replace(hour=period["start"].hour, minute=period["start"].minute)
+                dt.datetime.now().replace(hour=period["end"].hour, minute=period["end"].minute)
+                - dt.datetime.now().replace(hour=period["start"].hour, minute=period["start"].minute)
             ).total_seconds()
         )
         # Get the total difference that needs to change during the period
@@ -673,8 +672,8 @@ class terrariumArea(object):
         # How far are we in this period in seconds
         period_duration_done = round(
             (
-                datetime.datetime.now().replace(hour=now.hour, minute=now.minute)
-                - datetime.datetime.now().replace(hour=period["start"].hour, minute=period["start"].minute)
+                dt.datetime.now().replace(hour=now.hour, minute=now.minute)
+                - dt.datetime.now().replace(hour=period["start"].hour, minute=period["start"].minute)
             ).total_seconds()
         )
         # Calculate the wanted average based on the start period value and the time elapsed * sensor difference/second
@@ -743,7 +742,7 @@ class terrariumArea(object):
         ):
             is_day_time = (
                 self.enclosure.main_lights.state["day"]["begin"]
-                < int(datetime.datetime.now().timestamp())
+                < int(dt.datetime.now().timestamp())
                 < self.enclosure.main_lights.state["day"]["end"]
             )
             return is_day_time
@@ -769,7 +768,7 @@ class terrariumArea(object):
         self.state["is_day"] = self.is_day
 
         if "variation" in self.state and self.state["variation"]["dynamic"]:
-            if old_is_day != self.state["is_day"] or int(datetime.datetime.now().strftime("%H%M")) % 400 == 0:
+            if old_is_day != self.state["is_day"] or int(dt.datetime.now().strftime("%H%M")) % 400 == 0:
                 # logger.info('Updating variation data based on day/night change or modulo 400')
                 self._setup_variation_data()
 
@@ -940,7 +939,7 @@ class terrariumArea(object):
                     )
                     continue
 
-                time_elapsed = abs(int(datetime.datetime.now().timestamp()) - self.state[period]["last_powered_on"])
+                time_elapsed = abs(int(dt.datetime.now().timestamp()) - self.state[period]["last_powered_on"])
                 settle_period = self.setup[period]["settle_time"]
 
                 if settle_period > 0.0 and time_elapsed <= settle_period:
@@ -954,7 +953,7 @@ class terrariumArea(object):
                 if 1 == len(other_period):
                     other_period = other_period[0]
                     time_elapsed = abs(
-                        int(datetime.datetime.now().timestamp()) - self.state[other_period]["last_powered_on"]
+                        int(dt.datetime.now().timestamp()) - self.state[other_period]["last_powered_on"]
                     )
                     settle_period = self.setup[other_period]["settle_time"]
                     if settle_period > 0.0 and time_elapsed <= settle_period:
@@ -983,7 +982,7 @@ class terrariumArea(object):
             self.state[period]["powered"] = self.relays_state(period)
 
         self.state["powered"] = self._powered
-        self.state["last_update"] = int(datetime.datetime.now().timestamp())
+        self.state["last_update"] = int(dt.datetime.now().timestamp())
 
         if time_table_refresh:
             logger.info(f"Refreshing timer table for {self} based on mode {self.mode}")
@@ -1052,7 +1051,7 @@ class terrariumArea(object):
             logger.debug(
                 f"Some relays for area {self} part {part} where not in right state. This should be corrected now..."
             )
-            self.state[part]["last_powered_on"] = int(datetime.datetime.now().timestamp())
+            self.state[part]["last_powered_on"] = int(dt.datetime.now().timestamp())
 
         return new_state
 
@@ -1078,77 +1077,67 @@ class terrariumArea(object):
             self.relay_action(part, relay, on)
 
         if not on:
-            self.state[part]["last_powered_on"] = int(datetime.datetime.now().timestamp())
+            self.state[part]["last_powered_on"] = int(dt.datetime.now().timestamp())
             self.state[part]["timer_on"] = False
 
         self.state[part]["powered"] = on
         self.state["powered"] = self._powered
 
-    def relay_action(self, part, relay, action: bool) -> None:
+    def relay_action(self, part: str, relay, action: bool) -> None:
 
         def _time_left(part: str, duration: int, action: bool) -> int:
             if duration == 0:
                 return duration
 
-            now = int(datetime.datetime.now().timestamp())
+            now = int(dt.datetime.now().timestamp())
 
             if action:
-                time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now]
+                time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now and entry[1] > now]
             else:
-                # We add 45 seconds 'extra' for the delay the Terrarium engine has
-                # It only updates every 30 seconds, so the end time can be past now when checking here
+                # We add 45 seconds 'extra' for the delay the Terrarium engine can have. It only updates every 30 seconds
                 time_periods = [
                     entry[1]
                     for entry in self.setup[part].get("timetable", [])
-                    if entry[0] <= now and entry[1] + 45 >= now
+                    if entry[0] <= now and entry[1] + duration + 45 >= now
                 ]
 
-            if len(time_periods) == 0:
-                return duration if action else 0
-
-            return min(duration, max(0, time_periods[-1] + duration - now))
+            return 0 if len(time_periods) == 0 else min(duration, max(0, time_periods[0] + duration - now))
 
         if relay.id not in self.enclosure.relays:
             return
 
-        delay = 0
-        duration = 0
+        tweak_delay = 0
+        tweak_duration = 0
 
         try:
             tweaks = self.setup[part]["tweaks"][f"{relay.id}"]["on" if action else "off"]
-            delay = tweaks["delay"]
-            duration = tweaks["duration"]
+            tweak_delay = tweaks["delay"]
+            tweak_duration = tweaks["duration"]
         except Exception as ex:
             logger.debug(f'Could not find the tweaks: {relay.id}, state {"on" if action else "off"}, error: {ex}')
 
-        # Adjust for duration and delay based on current time and timetable
-        delay = _time_left(part, delay, action)
-        duration = max(0, _time_left(part, duration + delay, action) - delay)
+        # Adjust delay based on current time and the timetable
+        delay = _time_left(part, tweak_delay, action)
 
         if relay.is_dimmer:
-            step_size = duration / (relay.ON - relay.OFF)
-            duration = step_size * abs((relay.ON if action else relay.OFF) - relay.state)
+            # Adjust duration based on current time, delay and the timetable
+            duration = min(tweak_duration, _time_left(part, tweak_duration + tweak_delay, action))
             old_state = relay.state
             action_ok = self.enclosure.relays[f"{relay.id}"].on(
                 relay.ON if action else relay.OFF, duration=duration, delay=delay
             )
 
             if action_ok:
-                if action:
-                    logger.info(
-                        f"Starting the dimmer {relay.name} from {old_state}% to {relay.ON}% in {duration/60:.2f} minutes with a delay of {delay/60:.2f} minutes"
-                    )
-                else:
-                    logger.info(
-                        f"Stopping the dimmer {relay.name} from {old_state}% to {relay.OFF}% in {duration/60:.2f} minutes with a delay of {delay/60:.2f} minutes"
-                    )
+                logger.info(
+                    f"{'Starting' if action else 'Stopping'} the dimmer {relay.name} from {old_state}% to {relay.ON}% with a delay of {terrariumUtils.formatDuration(delay)} and for a duration of {terrariumUtils.formatDuration(duration)}"
+                )
 
         else:
             action_ok = self.enclosure.relays[f"{relay.id}"].on(relay.ON if action else relay.OFF, delay=delay)
 
             if action_ok:
                 logger.info(
-                    f"Toggled the relay {relay.name} to {'on' if action else 'off'} with a delay of {delay/60:.2f} minutes"
+                    f"Toggled the relay {relay.name} to {'on' if action else 'off'} with a delay of {terrariumUtils.formatDuration(delay)}"
                 )
 
     def stop(self) -> None:
@@ -1202,7 +1191,6 @@ class terrariumAreaLights(terrariumArea):
         light_sensor = self.light_sensors_on()
         if light_sensor is not None and light_sensor != self.state["day"]["powered"]:
             data = {"current_state": self.state["day"]["powered"], "sensor_state": light_sensor}
-
             data = {**data, **terrariumUtils.flatten_dict(Area[self.id].to_dict())}
             # Example data:
             # {
@@ -1256,7 +1244,6 @@ class terrariumAreaLights(terrariumArea):
             #   "state_night_timer_on": false,
             #   "state_powered": true
             # }
-
             logger.warning(
                 f'Area {self} lights are at incorrect state based on sensors. Current state {"on" if light_sensor else "off"} where it should be {"off" if light_sensor else "on"}'
             )
