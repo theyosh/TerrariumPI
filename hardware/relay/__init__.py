@@ -327,7 +327,7 @@ class terrariumRelayDimmer(terrariumRelay):
         current_state = self.state
         steps = abs(to - current_state)
         direction = 1 if current_state < to else -1
-        pause_time = duration / steps
+        pause_time = float(duration) / float(steps)
 
         for _ in range(int(steps)):
             if not self.running:
@@ -337,14 +337,15 @@ class terrariumRelayDimmer(terrariumRelay):
             self.set_state(current_state)
             self.__running.wait(timeout=pause_time)
 
-        # Somehow the led-warrior18-dimmer does not go fully off when slowly dimming.
-        # So ramping it up a bit and then set to 0 hoping this will fully shutdown the dimmer.
-        # https://github.com/theyosh/TerrariumPI/issues/798
-        # This seems to work, and therefore enable it for all dimmers
-        if to < 1.0:
-            self.set_state(5, True, True)
-        # Force the 'to' value at the end to make sure the dimmer is at the actual value
-        self.set_state(to)
+        if self.running:
+            # Somehow the led-warrior18-dimmer does not go fully off when slowly dimming.
+            # So ramping it up a bit and then set to 0 hoping this will fully shutdown the dimmer.
+            # https://github.com/theyosh/TerrariumPI/issues/798
+            # This seems to work, and therefore enable it for all dimmers
+            if to < 1.0:
+                self.set_state(5, True, True)
+            # Force the 'to' value at the end to make sure the dimmer is at the actual value
+            self.set_state(to)
 
         self.__running.set()
         self.running = False
@@ -377,7 +378,7 @@ class terrariumRelayDimmer(terrariumRelay):
 
         changed = self.state != value
         if delay > 0.0:
-            self._timer = threading.Timer(delay, lambda: self.on(value, duration, 0))
+            self._timer = threading.Timer(delay, lambda: self.on(value, duration, 0.0))
             self._timer.name = f"Delay_{value}"
             self._timer.start()
         else:
