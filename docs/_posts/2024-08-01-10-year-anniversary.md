@@ -27,7 +27,7 @@ terrarium with a Raspberry PI and Python code.
 ![8 years old Gecko chilling](/assets/img/Chilling_Gecko_age_8_years.webp){:
 .left width="150" }I had my
 [Madagascar day gecko](https://en.wikipedia.org/wiki/Phelsuma_grandis) already
-for 4 years and I got a bit vet up with daily water spraying, and changing the
+for 3 years and I got a bit vet up with daily water spraying, and changing the
 timers to make some kind of seasons with longer and shorter daylight. So the
 idea of making my own controlling software for controlling the relays based on
 time or sensors. And would make sure that the humidity is always at the correct
