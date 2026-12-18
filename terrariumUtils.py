@@ -3,7 +3,7 @@ import terrariumLogging
 
 import gettext
 import re
-import datetime
+import datetime as dt
 import requests
 import subprocess
 import threading
@@ -91,14 +91,14 @@ class terrariumCache(terrariumSingleton):
             if self.__cache[key]["expire"] < now:
                 self.logger.debug(
                     "Delete cache key {} with expire date {}".format(
-                        key, datetime.datetime.fromtimestamp(self.__cache[key]["expire"])
+                        key, dt.datetime.fromtimestamp(self.__cache[key]["expire"])
                     )
                 )
                 del self.__cache[key]
 
     def set_data(self, hash_key, data, cache_timeout: int = 30) -> None:
         # When cache value is negative, cache it for one year.... should be long enough.. ;)
-        cache_timeout = cache_timeout if cache_timeout > 0 else int(datetime.timedelta(days=365).total_seconds())
+        cache_timeout = cache_timeout if cache_timeout > 0 else int(dt.timedelta(days=365).total_seconds())
         self.__cache[hash_key] = {
             "data": data,
             "expire": int(time.time()) + cache_timeout,
@@ -472,7 +472,7 @@ class terrariumUtils:
 
     @staticmethod
     def format_uptime(value):
-        return str(datetime.timedelta(seconds=int(value)))
+        return str(dt.timedelta(seconds=int(value)))
 
     @staticmethod
     def format_filesize(
@@ -608,3 +608,8 @@ class terrariumUtils:
     @staticmethod
     def isRaspberryPI5() -> bool:
         return "Raspberry Pi 5" in Path("/proc/device-tree/model").read_text()
+
+    @staticmethod
+    def formatDuration(duration) -> str:
+        duration = dt.timedelta(seconds = duration)
+        return re.sub(r"^0:0?","", str(duration))
