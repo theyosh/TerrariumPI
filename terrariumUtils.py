@@ -611,5 +611,5 @@ class terrariumUtils:
 
     @staticmethod
     def formatDuration(duration) -> str:
-        duration = dt.timedelta(seconds = duration)
-        return re.sub(r"^0:0?","", str(duration))
+        duration = dt.timedelta(seconds=duration)
+        return re.sub(r"^0:0?", "", str(duration))

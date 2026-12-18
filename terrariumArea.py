@@ -153,9 +153,7 @@ class terrariumArea(object):
                         on_period = float((end - begin).total_seconds())
 
                     # Add new entry int he time table
-                    periods.append(
-                        (int(begin.timestamp()), int((begin + dt.timedelta(seconds=on_period)).timestamp()))
-                    )
+                    periods.append((int(begin.timestamp()), int((begin + dt.timedelta(seconds=on_period)).timestamp())))
                     duration += periods[-1][1] - periods[-1][0]
 
                     # Increase the start time with the on and off duration for the next round
@@ -512,9 +510,7 @@ class terrariumArea(object):
 
                 else:
                     # We need the previous period start time and adding the 'after' period duration
-                    period_timestamp = dt.time.fromisoformat(
-                        self.state["variation"]["periods"][periods - 1]["start"]
-                    )
+                    period_timestamp = dt.time.fromisoformat(self.state["variation"]["periods"][periods - 1]["start"])
                     period_timestamp = dt.datetime.now().replace(
                         hour=period_timestamp.hour, minute=period_timestamp.minute
                     ) + dt.timedelta(minutes=int(variation.get("period")))
@@ -952,9 +948,7 @@ class terrariumArea(object):
                 other_period.remove(period)
                 if 1 == len(other_period):
                     other_period = other_period[0]
-                    time_elapsed = abs(
-                        int(dt.datetime.now().timestamp()) - self.state[other_period]["last_powered_on"]
-                    )
+                    time_elapsed = abs(int(dt.datetime.now().timestamp()) - self.state[other_period]["last_powered_on"])
                     settle_period = self.setup[other_period]["settle_time"]
                     if settle_period > 0.0 and time_elapsed <= settle_period:
                         logger.info(
@@ -1092,7 +1086,9 @@ class terrariumArea(object):
             now = int(dt.datetime.now().timestamp())
 
             if action:
-                time_periods = [entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now and entry[1] > now]
+                time_periods = [
+                    entry[0] for entry in self.setup[part].get("timetable", []) if entry[0] <= now and entry[1] > now
+                ]
             else:
                 # We add 45 seconds 'extra' for the delay the Terrarium engine can have. It only updates every 30 seconds
                 time_periods = [
