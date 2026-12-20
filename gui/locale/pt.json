@@ -796,10 +796,12 @@
       },
       "mode": {
         "disabled": "Desabilitada",
+        "main_lights": "Luzes principais",
         "sensors": "Sensores",
         "timer": "Temporizador",
         "title": "Modo",
-        "weather": "Meteorologia"
+        "weather": "Meteorologia",
+        "weather_inverse": "Meteorologia noite/dia"
       },
       "now": "agora",
       "period": {
@@ -1380,6 +1382,7 @@
       "temperature": "Temperatura média",
       "uva": "UVA médio",
       "uvb": "UVB médio",
+      "uvc": "UVC médio",
       "uvi": "Índice UV médio"
     },
     "calibration": {
@@ -1586,6 +1589,12 @@
       },
       "title": "Sensores de UVB"
     },
+    "uvc": {
+      "menu": {
+        "title": "uvc"
+      },
+      "title": "Sensores UVC"
+    },
     "uvi": {
       "menu": {
         "title": "uvi"
@@ -1639,7 +1648,9 @@
       },
       "setup": {
         "access_token": {
+          "help": "Insira o token de acesso ao Mastodon.",
           "invalid": "O token de acesso inserido não é válido. \nNão pode estar vazio.",
+          "label": "Token de acesso",
           "placeholder": "Insira o token de acesso"
         },
         "address": {
@@ -1652,7 +1663,7 @@
           "help": "Insira o URL base da API Mastodon.",
           "invalid": "O URL base da API inserido não é válido. \nNão pode estar vazio.",
           "label": "URL base da API",
-          "placeholder": ""
+          "placeholder": "Insira o url base da API"
         },
         "api_token": {
           "help": "Insira o Pushover API token.",
@@ -1664,7 +1675,10 @@
           "help": "Lista de músicas disponíveis para utilizar no assunto da mensagem."
         },
         "client_id": {
-          "help": "Insira o ID do cliente Mastodon."
+          "help": "Insira o ID do cliente Mastodon.",
+          "invalid": "O Client ID fornecido não é válido. Não pode ser vazio.",
+          "label": "Client ID",
+          "placeholder": "Insira o Client ID"
         },
         "client_secret": {
           "help": "Insira o segredo do cliente Mastodon.",
@@ -1689,6 +1703,7 @@
           "placeholder": "Seleccione o hardware"
         },
         "mentioned_users": {
+          "help": "Insira os utilizadores do Mastodon que devem receber as notificações. Estes serão privados!",
           "label": "Notificações privadas",
           "placeholder": "Digite o(s) nome(s) de usuário do Mastodon"
         },
@@ -1811,7 +1826,7 @@
         "title": "Reiniciar Raspberry"
       },
       "restart": {
-        "title": "Reiniciar TerrariumPI"
+        "title": "Reiniciar"
       },
       "settings": {
         "title": "Configurações"
@@ -1884,7 +1899,7 @@
       },
       "exclude-ids": {
         "help": "IDs que estão excluídos.",
-        "label": "IDs excluídos"
+        "label": "Ids excluídos"
       },
       "graph_limit_min_max": {
         "help": "Limitar valores dos gráficos a 20% dos limites de alarme.",
